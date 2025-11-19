@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard - RS Cakra Medika</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary:#37474F; --bg:#F4F6F9; --muted:#6b8897; --border:#e1e7ee; --accent:#007BFF; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:#1d2a34}
+    nav{background:var(--primary);color:#fff;padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+    nav .brand{font-weight:700}
+    nav .right a{color:#ffd369;text-decoration:none;font-weight:600;margin-left:12px}
+    main{padding:24px 5%}
+    .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:18px}
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.05);padding:18px}
+    .card h3{margin:0 0 10px;color:#223645}
+    .table-wrap{overflow:auto;max-height:60vh}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px;border-bottom:1px solid var(--border);text-align:left}
+    th{background:#f1f5fa;position:sticky;top:0;z-index:1}
+    .badge{padding:4px 8px;border-radius:8px;font-size:.85rem;font-weight:700}
+    .badge.y{background:#e8f7ef;color:#1e7e34}
+    .badge.n{background:#edf2f7;color:#718096}
+    .btn{display:inline-block;padding:8px 12px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.warn{background:#ffc107;color:#333}
+    .btn.del{background:#dc3545;color:#fff}
+    .muted{color:var(--muted);font-size:.9rem}
+    .alerts{margin:12px 0}
+    .alert{padding:10px 12px;border-radius:10px;background:#eef; margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">Admin Dashboard</div>
+    <div class="right">Halo, <strong>{{ admin_name }}</strong> <a href="{{ url_for('admin_logout') }}">Logout</a></div>
+  </nav>
+  <main>
+    <div class="alerts">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Status Model</h3>
+        <div>Loaded: <span class="badge {{ 'y' if model_loaded else 'n' }}">{{ 'Ya' if model_loaded else 'Tidak' }}</span></div>
+        <div class="muted">File: model/Trainer.yml</div>
+      </div>
+      <div class="card">
+        <h3>Data Wajah</h3>
+        <div>Jumlah file: <strong>{{ data_count }}</strong></div>
+        <div class="muted">Folder: data/</div>
+      </div>
+      <div class="card">
+        <h3>Aksi</h3>
+        <form method="post" action="{{ url_for('admin_retrain') }}">
+          <button class="btn warn" type="submit">Retrain Model</button>
+        </form>
+        <div class="muted" style="margin-top:8px;">Gunakan jika menambah/menghapus data manual.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Daftar Pasien</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:140px;">NIK</th>
+              <th style="min-width:180px;">Nama</th>
+              <th style="min-width:140px;">Tanggal Lahir</th>
+              <th style="min-width:240px;">Alamat</th>
+              <th style="min-width:180px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in patients %}
+            <tr>
+              <td style="font-family:ui-monospace,Consolas,'Courier New',monospace;">{{ p['nik'] }}</td>
+              <td>{{ p['name'] }}</td>
+              <td>{{ p['dob'] }}</td>
+              <td>{{ p['address'] }}</td>
+              <td>
+                <form style="display:inline" method="post" action="{{ url_for('admin_retrain') }}">
+                  <button class="btn warn" type="submit">Retrain</button>
+                </form>
+                <form style="display:inline" method="post" action="{{ url_for('admin_delete_patient', nik=p['nik']) }}" onsubmit="return confirm('Hapus NIK {{ p['nik'] }} beserta datanya?');">
+                  <button class="btn del" type="submit">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted" style="text-align:center;padding:18px;">Belum ada data pasien</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

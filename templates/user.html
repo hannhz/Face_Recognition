@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Registrasi Pasien</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --color-primary-dark: #345B58;
+      --color-text-dark: #222222;
+      --color-text-light: #FAFAFA;
+      --color-bg-light: #FFFFFF;
+      --color-border: #D8D8D8;
+      --color-accent: #007BFF;
+      --color-success: #28a745;
+      --color-danger: #dc3545;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; margin:0; background:var(--color-bg-light); color:var(--color-text-dark); }
+    nav { background: var(--color-primary-dark); padding:0 5%; display:flex; justify-content:space-between; align-items:center; height:70px; }
+    nav .logo { font-size:1.5rem; font-weight:700; color:var(--color-text-light); cursor:pointer; }
+    nav ul { list-style:none; margin:0; padding:0; display:flex; }
+    nav ul li { margin-left:30px; }
+    nav ul li a { color:var(--color-text-light); text-decoration:none; font-weight:500; padding:10px 5px; border-bottom:2px solid transparent; }
+    nav ul li a:hover { opacity:.85; }
+    nav ul li a.active { border-bottom-color: var(--color-text-light); }
+    main { padding: 32px 5%; text-align:center; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .page h1 { font-size:3rem; margin:10px 0; }
+    .sub-header { font-size:1.1rem; color:#555; margin:0 auto 24px; max-width:680px; }
+    .btn-main { background:var(--color-primary-dark); color:var(--color-text-light); font-size:1.1rem; font-weight:600; padding:12px 32px; border:none; border-radius:50px; cursor:pointer; }
+    .btn-main:hover { opacity:.95; transform: translateY(-1px); }
+    .link-secondary { margin-top:16px; font-size:.95rem; }
+    .link-secondary a { color:var(--color-accent); font-weight:600; cursor:pointer; }
+    .content-layout { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:36px; margin-top:20px; text-align:left; }
+    .webcam-container { flex:2; min-width:360px; max-width:760px; }
+    .webcam-box { width:100%; height:450px; border:3px solid var(--color-primary-dark); border-radius:20px; background:#000; display:flex; justify-content:center; align-items:center; color:#fff; overflow:hidden; position: relative; }
+    .webcam-box video { width:100%; height:100%; object-fit:cover; border-radius:17px; transform:scaleX(-1); }
+    .form-container { flex:1; min-width:300px; max-width:420px; }
+    .form-group { margin-bottom:18px; }
+    .form-group label { display:block; font-size:1rem; font-weight:600; margin-bottom:6px; }
+    .form-group input[type="text"], .form-group textarea { width:100%; padding:10px 0; border:none; border-bottom:2px solid var(--color-border); background:transparent; font-size:1rem; }
+    .form-group input[type="text"]:focus, .form-group textarea:focus { outline:none; border-bottom-color: var(--color-primary-dark); }
+    .form-group textarea { resize:vertical; min-height:76px; }
+    .webcam-controls { text-align:center; margin-top:12px; display: flex; justify-content: center; gap: 10px; }
+    .btn-control { background:var(--color-primary-dark); color:#fff; border:none; padding:8px 16px; font-size:.95rem; font-weight:500; border-radius:8px; cursor:pointer; margin:0 8px; }
+    .btn-control.stop { background:var(--color-danger); }
+    .progress { height:10px; background:#eee; border-radius:999px; overflow:hidden; margin-top:8px; }
+    .progress-bar { height:10px; width:0%; background: linear-gradient(90deg, #007bff, #6bc1ff); transition: width .2s; }
+    @media (max-width: 768px) { .page h1 { font-size:2.2rem; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo" data-link="home">RS Cakra Medika</div>
+    <ul>
+      <li><a href="#" id="nav-home" data-link="home" class="active">Home</a></li>
+      <li><a href="#" id="nav-daftar" data-link="daftar">Daftar</a></li>
+      <li><a href="#" id="nav-verif" data-link="verif">Verifikasi</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section id="page-home" class="page {{ 'active' if active_page=='home' else 'active' if not active_page else '' }}">
+      <h1>Halo!</h1>
+      <p class="sub-header">Selamat datang di Sistem Registrasi Pasien Rumah Sakit Cakra Medika. Silakan daftar jika Anda pasien baru.</p>
+      <button class="btn-main" data-goto="daftar"><i class="fas fa-user-plus"></i> Daftar Pasien Baru</button>
+      <div class="link-secondary">
+        Sudah terdaftar? <a data-goto="verif">klik di sini untuk verifikasi</a>
+      </div>
+    </section>
+
+    <!-- DAFTAR -->
+    <section id="page-daftar" class="page {{ 'active' if active_page=='daftar' else '' }}">
+      <p class="sub-header">Isi data dan posisikan wajah Anda di dalam kotak panduan pada kamera.</p>
+      <div class="content-layout">
+        <div class="form-container">
+          <div class="form-group">
+            <label for="nik">NIK</label>
+            <input type="text" id="nik" placeholder="Contoh: 3301XXXXXXXXXXXX" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="Contoh: Budi Santoso" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="ttl">Tanggal Lahir</label>
+            <input type="text" id="ttl" placeholder="Format: DD-MM-YYYY" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="alamat">Alamat</label>
+            <textarea id="alamat" placeholder="Masukkan alamat lengkap..."></textarea>
+          </div>
+          <button class="btn-main" id="btn-register-capture" type="button">
+            <i class="fas fa-camera"></i> Mulai Registrasi
+          </button>
+          <div class="progress"><div id="reg-progress" class="progress-bar"></div></div>
+        </div>
+
+        <div class="webcam-container">
+          <div class="webcam-box" id="webcam-daftar-box">
+            <video id="video-daftar" autoplay playsinline></video>
+          </div>
+          <div class="webcam-controls"></div>
+        </div>
+      </div>
+      <canvas id="canvas-daftar" class="d-none" style="display:none;"></canvas>
+    </section>
+
+    <!-- VERIFIKASI -->
+    <section id="page-verif" class="page {{ 'active' if active_page=='verif' else '' }}">
+      <p class="sub-header">Nyalakan kamera, posisikan wajah di kotak, lalu klik Scan.</p>
+      <div class="content-layout">
+        <div class="webcam-container" style="max-width: 900px;">
+          <div class="webcam-box" id="webcam-verif-box" style="height:500px;">
+            <video id="video-verif" autoplay playsinline></video>
+          </div>
+          <div class="webcam-controls"></div>
+        </div>
+      </div>
+      <div class="verification-result" style="margin-top:16px;">
+        <div class="patient-info">
+          <span class="percentage" id="verif-percent">(??%)</span> - 
+          <span class="name" id="verif-name">Menunggu scan...</span>
+        </div>
+        <button class="btn-main" id="btn-show-detail" style="display:none;"><i class="fas fa-id-card"></i> Buka Data Lengkap</button>
+      </div>
+      <canvas id="canvas-verif" class="d-none" style="display:none;"></canvas>
+    </section>
+  </main>
+
+  <!-- Hapus face-api; user.js saja -->
+  <script defer src="{{ url_for('static', filename='js/user.js') }}"></script>
+</body>
+</html>
