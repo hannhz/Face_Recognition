@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login - RS Cakra Medika</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary:#37474F; --light:#fff; --muted:#9aa5ab; --danger:#dc3545; }
+    body { margin:0; font-family:'Poppins',sans-serif; background:#e9eef3; }
+    .wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { width:100%; max-width:380px; background:#fff; border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.08); padding:28px; }
+    h1 { margin:0 0 8px; color:var(--primary); font-size:1.6rem; }
+    p { margin:0 0 18px; color:var(--muted); }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #d9e1e7; font-size:1rem; }
+    .btn { width:100%; margin-top:14px; padding:12px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:600; cursor:pointer; }
+    .alert { margin-top:12px; padding:10px 12px; border-radius:10px; background:#fdebec; color:#b02a37; display: none; }
+    .alert.show { display:block; }
+    .foot { text-align:center; margin-top:12px; }
+    .foot a { color:var(--primary); text-decoration:none; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Admin Panel</h1>
+      <p>Masuk dengan kredensial yang valid.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert show">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('admin_login_post') }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password" style="margin-top:10px;">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Login</button>
+      </form>
+      <div class="foot">
+        <a href="{{ url_for('user_register') }}">Kembali ke User</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
